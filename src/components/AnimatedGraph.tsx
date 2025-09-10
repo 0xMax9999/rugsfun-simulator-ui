@@ -24,23 +24,30 @@ export const AnimatedGraph = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [currentMultiplier, setCurrentMultiplier] = useState(1.0);
   
-  // Predefined peak points that determine the graph trajectory
-  const peakPoints = [
-    { multiplier: 1.2, duration: 2000 },
-    { multiplier: 2.5, duration: 3000 },
-    { multiplier: 0.8, duration: 1500 }, // Crash point
-    { multiplier: 5.0, duration: 4000 },
-    { multiplier: 1.1, duration: 1000 }, // Quick crash
-    { multiplier: 10.0, duration: 6000 },
-    { multiplier: 0.5, duration: 800 },
-  ];
+  // Generate random peak points for continuous non-repeating animation
+  const generateRandomPeaks = () => {
+    const peaks = [];
+    for (let i = 0; i < 50; i++) {
+      const isCrash = Math.random() < 0.3; // 30% chance of crash
+      const multiplier = isCrash 
+        ? Math.random() * 0.9 + 0.1 // 0.1x to 1.0x for crashes
+        : Math.random() * 9 + 1.1; // 1.1x to 10x for gains
+      const duration = isCrash 
+        ? Math.random() * 1000 + 500 // 500-1500ms for crashes
+        : Math.random() * 3000 + 1500; // 1500-4500ms for gains
+      peaks.push({ multiplier, duration });
+    }
+    return peaks;
+  };
+
+  const [peakPoints] = useState(generateRandomPeaks());
   
   const [currentPeakIndex, setCurrentPeakIndex] = useState(0);
   const [animationStartTime, setAnimationStartTime] = useState(0);
   const [points, setPoints] = useState<Point[]>([]);
 
   const drawGrid = useCallback((ctx: CanvasRenderingContext2D) => {
-    ctx.strokeStyle = 'hsl(var(--grid-color))';
+    ctx.strokeStyle = '#374151';
     ctx.lineWidth = 1;
     ctx.globalAlpha = 0.3;
 
@@ -66,7 +73,7 @@ export const AnimatedGraph = ({
   }, [width, height]);
 
   const drawMultiplierLabels = useCallback((ctx: CanvasRenderingContext2D) => {
-    ctx.fillStyle = 'hsl(var(--muted-foreground))';
+    ctx.fillStyle = '#9CA3AF';
     ctx.font = '12px monospace';
     
     // Y-axis labels (multipliers)
@@ -117,7 +124,7 @@ export const AnimatedGraph = ({
     onMultiplierChange?.(currentMult);
 
     // Clear canvas
-    ctx.fillStyle = 'hsl(var(--graph-background))';
+    ctx.fillStyle = '#1F2937';
     ctx.fillRect(0, 0, width, height);
 
     // Draw grid and labels
@@ -135,14 +142,15 @@ export const AnimatedGraph = ({
 
     // Draw graph line
     if (currentPoints.length > 1) {
-      // Create gradient
+      // Create gradient - green for rising, red for falling
       const gradient = ctx.createLinearGradient(0, 0, 0, height);
-      if (currentMult > startMultiplier) {
-        gradient.addColorStop(0, 'hsl(var(--success))');
-        gradient.addColorStop(1, 'hsl(var(--success) / 0.2)');
+      const isRising = currentMult > startMultiplier;
+      if (isRising) {
+        gradient.addColorStop(0, '#10B981'); // Green
+        gradient.addColorStop(1, 'rgba(16, 185, 129, 0.2)');
       } else {
-        gradient.addColorStop(0, 'hsl(var(--danger))');
-        gradient.addColorStop(1, 'hsl(var(--danger) / 0.2)');
+        gradient.addColorStop(0, '#EF4444'); // Red
+        gradient.addColorStop(1, 'rgba(239, 68, 68, 0.2)');
       }
 
       // Draw filled area under the line
@@ -172,7 +180,7 @@ export const AnimatedGraph = ({
       });
       
       // Glow effect
-      ctx.strokeStyle = currentMult > startMultiplier ? 'hsl(var(--success))' : 'hsl(var(--danger))';
+      ctx.strokeStyle = isRising ? '#10B981' : '#EF4444'; // Green for rising, red for falling
       ctx.lineWidth = 8;
       ctx.globalAlpha = 0.3;
       ctx.stroke();
@@ -184,7 +192,7 @@ export const AnimatedGraph = ({
     }
 
     // Draw current multiplier
-    ctx.fillStyle = currentMult > 1.5 ? 'hsl(var(--success))' : currentMult < 1 ? 'hsl(var(--danger))' : 'hsl(var(--warning))';
+    ctx.fillStyle = currentMult > 1.5 ? '#10B981' : currentMult < 1 ? '#EF4444' : '#F59E0B';
     ctx.font = 'bold 24px monospace';
     ctx.fillText(`${currentMult.toFixed(3)}x`, width - 150, 40);
 
@@ -260,7 +268,7 @@ export const AnimatedGraph = ({
     if (!ctx) return;
 
     // Initial draw
-    ctx.fillStyle = 'hsl(var(--graph-background))';
+    ctx.fillStyle = '#1F2937';
     ctx.fillRect(0, 0, width, height);
     drawGrid(ctx);
     drawMultiplierLabels(ctx);
