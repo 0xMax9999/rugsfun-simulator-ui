@@ -61,6 +61,28 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				success: {
+					DEFAULT: 'hsl(var(--success))',
+					foreground: 'hsl(var(--success-foreground))'
+				},
+				danger: {
+					DEFAULT: 'hsl(var(--danger))',
+					foreground: 'hsl(var(--danger-foreground))'
+				},
+				warning: {
+					DEFAULT: 'hsl(var(--warning))',
+					foreground: 'hsl(var(--warning-foreground))'
+				},
+				graph: {
+					line: 'hsl(var(--graph-line))',
+					shadow: 'hsl(var(--graph-shadow))',
+					background: 'hsl(var(--graph-background))',
+					grid: 'hsl(var(--grid-color))'
+				},
+				neon: {
+					green: 'hsl(var(--neon-green))',
+					red: 'hsl(var(--neon-red))'
 				}
 			},
 			borderRadius: {
